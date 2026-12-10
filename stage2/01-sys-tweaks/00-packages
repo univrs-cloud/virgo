@@ -1,11 +1,7 @@
-ssh less fbset sudo psmisc strace ed ncdu
+ssh less sudo psmisc strace ed ncdu
 console-setup keyboard-configuration debconf-utils parted
 build-essential manpages-dev bash-completion gdb pkg-config
 python-is-python3
-v4l-utils
-gpiod python3-libgpiod
-python3-spidev
-python3-smbus2
 avahi-daemon avahi-utils
 lua5.1
 luajit
@@ -25,6 +21,5 @@ pciutils
 unzip zip p7zip-full
 file
 python3-venv
-bluez bluez-firmware
 modemmanager-
 systemd-zram-generator
