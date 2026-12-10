@@ -3,4 +3,5 @@ raspberrypi-net-mods
 network-manager
 net-tools
 iptables-persistent
+conntrack
 fail2ban
