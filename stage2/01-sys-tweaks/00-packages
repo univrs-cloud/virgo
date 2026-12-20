@@ -1,16 +1,12 @@
 ssh less sudo psmisc strace ed ncdu
 console-setup keyboard-configuration debconf-utils parted
-build-essential manpages-dev bash-completion gdb pkg-config
+build-essential manpages-dev bash-completion gdb
 python-is-python3
 avahi-daemon avahi-utils
-lua5.1
-luajit
 usbutils
 dosfstools
 apt-show-versions
 apt-listchanges
-usb-modeswitch
-libmtp-runtime
 rsync
 htop
 man-db
