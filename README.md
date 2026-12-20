@@ -79,7 +79,7 @@ package manifest, and the ZFS build information. The build log is in
 
 `./build.sh --prepare` writes the live-build configuration without building, so
 you can inspect `work/live-build/config` first. Run `./clean.sh` before
-rebuilding; the package cache is retained.
+rebuilding; it also deletes the downloaded packages.
 
 ## Config
 
@@ -239,8 +239,7 @@ The build is split into three stages, each adding to the one before.
 
 ## `Existing build found`
 
-`build.sh` refuses to build over a previous run. Run `./clean.sh` first. The
-downloaded package cache survives, so a rebuild is not a full re-download.
+`build.sh` refuses to build over a previous run. Run `./clean.sh` first.
 
 ## `Secure Boot`
 
