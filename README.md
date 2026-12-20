@@ -412,11 +412,11 @@ follows:
 # Troubleshooting
 
 ## `64 Bit Systems`
-A 64 bit image can be generated from the `arm64` branch in this repository. Just
+A 64 bit image can be generated from the `arm64-pi` branch in this repository. Just
 replace the command from [this section](#getting-started-with-building-your-images)
 by the one below, and follow the rest of the documentation:
 ```bash
-git clone --branch arm64 https://github.com/univrs-cloud/virgo.git
+git clone --branch arm64-pi https://github.com/univrs-cloud/virgo.git
 ```
 
 ## `binfmt_misc`
