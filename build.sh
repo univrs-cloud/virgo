@@ -13,7 +13,15 @@ if [[ "$PREPARE_ONLY" != 1 ]]; then
 else
     command -v lb >/dev/null || { echo "Install live-build (see README.md)." >&2; exit 1; }
 fi
-"$BASE_DIR/clean.sh" "$@"
+if [[ -d "$WORK_DIR" ]]; then
+    [[ -f "$WORK_DIR/.safe-to-clean" ]] || { echo "Not a virgoOS work directory: $WORK_DIR" >&2; exit 1; }
+    if [[ -f "$WORK_DIR/.build/bootstrap" || -d "$WORK_DIR/chroot" ]]; then
+        [[ "$CLEAN" == 1 ]] || { echo "Existing build found. Set CLEAN=1 in config or run ./clean.sh." >&2; exit 1; }
+        [[ "$EUID" == 0 ]] || { echo "Run build.sh as root." >&2; exit 1; }
+        (cd "$WORK_DIR" && lb clean --all)
+    fi
+    rm -rf "$WORK_DIR/config" "$WORK_DIR/.build/config"
+fi
 mkdir -p "$WORK_DIR" "$DEPLOY_DIR"
 cd "$WORK_DIR"
 touch .safe-to-clean
@@ -35,7 +43,12 @@ lb config --ignore-system-defaults \
     --bootappend-install "priority=high"
 mkdir -p config/virgo/scripts config/hooks/live config/package-lists \
     config/includes.installer config/includes.chroot/etc
-cp -R "$BASE_DIR/stage0" "$BASE_DIR/stage1" "$BASE_DIR/stage2" config/virgo/
+STAGE_NAMES=""
+for stage_dir in $STAGE_LIST; do
+    [[ "$stage_dir" == /* ]] || stage_dir="$BASE_DIR/$stage_dir"
+    cp -R "$stage_dir" config/virgo/
+    STAGE_NAMES+="${STAGE_NAMES:+ }$(basename "$stage_dir")"
+done
 cp "$BASE_DIR/scripts/"{common,run-stages.sh} config/virgo/scripts/
 write_build_environment > config/virgo/build.env
 chmod 600 config/virgo/build.env

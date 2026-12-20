@@ -10,7 +10,7 @@ source "$BASE_DIR/scripts/common"
 export DEBIAN_FRONTEND=noninteractive
 export LC_ALL=C LANG=C
 shopt -s nullglob
-for stage in stage0 stage1 stage2; do
+for stage in $STAGE_NAMES; do
     for substage in "$BASE_DIR/$stage"/*/; do
         log "$stage/$(basename "$substage")"
         cd "$substage"

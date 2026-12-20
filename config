@@ -7,6 +7,8 @@ TIMEZONE_DEFAULT="Etc/UTC"
 FIRST_USER_NAME="voyager"
 FIRST_USER_PASS="intergalactic"
 PASSWORDLESS_SUDO=1
+CLEAN=1
+STAGE_LIST="stage0 stage1 stage2"
 
 DEBIAN_FRONTEND=noninteractive
 

@@ -78,9 +78,8 @@ package manifest, and the ZFS build information. The build log is in
 `work/live-build/build.log`.
 
 `./build.sh --prepare` writes the live-build configuration without building, so
-you can inspect `work/live-build/config` first. Every build starts by running
-`./clean.sh`, which removes the previous build but keeps the downloaded
-packages, so a failed build stays in `work/live-build` until the next run.
+you can inspect `work/live-build/config` first. `./clean.sh` removes
+everything builds leave in `work/` and `deploy/`, downloaded packages included.
 
 ## Config
 
@@ -172,6 +171,16 @@ bash file that sets the variables below.
    `1` allows only key logins over SSH. It applies whenever SSH is on, even if
    SSH is enabled later.
 
+ * `CLEAN` (Default: `0`)
+
+   `1` removes the previous build when a new one starts, keeping the downloaded
+   packages. With `0`, the build stops if a previous one is still there.
+
+ * `STAGE_LIST` (Default: `"stage0 stage1 stage2"`)
+
+   The stage folders to build, in order, separated by spaces. Names are
+   looked up in this folder; give a full path for a stage kept elsewhere.
+
 A second file passed with `-c` is read after `config`, so its values win:
 
 ```
@@ -185,8 +194,8 @@ A second file passed with `-c` is read after `config`, so its values win:
 into that configuration and run inside the chroot by a live-build hook, so
 everything below happens in one chroot rather than one per stage.
 
-The hook goes through `stage0`, `stage1` and `stage2`, and through each
-folder inside them, in name order. In each folder it handles files whose names
+The hook goes through the stages in `STAGE_LIST`, and through each folder
+inside them, in name order. In each folder it handles files whose names
 start with a two digit number, from `00` to `99`. For each number, in this order:
 
  * **NN-debconf**: answers for package questions, loaded with

@@ -1,14 +1,14 @@
 #!/bin/bash
 set -euo pipefail
-BASE_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "$BASE_DIR/scripts/build-config.sh"
-load_build_config "$@"
-[[ -d "$WORK_DIR" ]] || exit 0
-cd "$WORK_DIR"
-[[ -f .safe-to-clean ]] || { echo "Not a virgoOS work directory: $WORK_DIR" >&2; exit 1; }
-if [[ -f .build/bootstrap || -d chroot ]]; then
-    [[ "$EUID" == 0 ]] || { echo "Run clean.sh as root." >&2; exit 1; }
-    lb clean --all
+
+cd "$(dirname "$0")"
+base_dir="$(pwd -P)"
+
+if [ "$(id -u)" != "0" ]; then
+    echo "Please run as root" >&2
+    exit 1
 fi
-rm -rf config .build/config
-echo "Cleaned $WORK_DIR; package cache retained."
+
+findmnt -rn -o TARGET | { grep "^${base_dir}/work/" || true; } | sort -r | xargs -r umount
+
+rm -rf --one-file-system work/* deploy/*
