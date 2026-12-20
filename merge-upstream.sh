@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-git fetch upstream
+git fetch upstream arm64
 merge_status=0
 git merge --no-ff --no-commit upstream/arm64 || merge_status=$?
 if ! git rev-parse -q --verify MERGE_HEAD > /dev/null; then
