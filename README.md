@@ -292,12 +292,3 @@ downloaded package cache survives, so a rebuild is not a full re-download.
 The ZFS module is built by DKMS during the image build and is not signed by a
 key the firmware trusts. Disable Secure Boot in the server firmware before
 installing.
-
-## `ARM64 systems`
-
-An ARM64 image for Raspberry Pi hardware is generated from the `arm64` branch in
-this repository, which uses a different build system:
-
-```bash
-git clone --branch arm64 https://github.com/univrs-cloud/virgo.git
-```
