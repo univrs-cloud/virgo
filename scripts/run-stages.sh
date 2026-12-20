@@ -39,9 +39,7 @@ for stage in stage0 stage1 stage2; do
                     patch --batch --forward -d / -p2 < "$number-patches/$patch_name"
                 done < "$number-patches/series"
             fi
-            for suffix in run.sh run-chroot.sh; do
-                [[ ! -f "$number-$suffix" ]] || bash -e "$number-$suffix"
-            done
+            [[ ! -f "$number-run.sh" ]] || bash -e "$number-run.sh"
         done
     done
 done

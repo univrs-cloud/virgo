@@ -224,9 +224,6 @@ The following process is followed by that hook:
 
      - **00-run.sh** - A unix shell script.
 
-     - **00-run-chroot.sh** - A unix shell script. The build already runs inside
-       the chroot, so it behaves the same as `00-run.sh`.
-
      - **00-debconf** - Contents of this file are passed to debconf-set-selections
        to configure things like locale, etc. `${LOCALE_DEFAULT}`,
        `${KEYBOARD_KEYMAP}` and `${KEYBOARD_LAYOUT}` are substituted.
