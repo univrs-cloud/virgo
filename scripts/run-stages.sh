@@ -7,7 +7,7 @@ BASE_DIR=/live-build/config/virgo
 }
 source "$BASE_DIR/build.env"
 source "$BASE_DIR/scripts/common"
-export ROOTFS_DIR="" DEBIAN_FRONTEND=noninteractive
+export DEBIAN_FRONTEND=noninteractive
 export LC_ALL=C LANG=C
 shopt -s nullglob
 for stage in stage0 stage1 stage2; do

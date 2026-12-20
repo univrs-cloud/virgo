@@ -1,3 +1,2 @@
 log() { printf '[virgo] %s\n' "$*"; }
-on_chroot() { bash -e "$@"; }
-export -f log on_chroot
+export -f log
