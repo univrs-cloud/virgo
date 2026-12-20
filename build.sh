@@ -13,18 +13,10 @@ if [[ "$PREPARE_ONLY" != 1 ]]; then
 else
     command -v lb >/dev/null || { echo "Install live-build (see README.md)." >&2; exit 1; }
 fi
+"$BASE_DIR/clean.sh" "$@"
 mkdir -p "$WORK_DIR" "$DEPLOY_DIR"
 cd "$WORK_DIR"
-if [[ -f .build/bootstrap || -d chroot ]]; then
-    echo "Existing build found. Run ./clean.sh before rebuilding changed stages." >&2
-    exit 1
-fi
-if [[ -e config && ! -f .virgo-live-build ]]; then
-    echo "Refusing to replace an unmanaged config in $WORK_DIR" >&2; exit 1
-fi
-touch .virgo-live-build
-rm -rf config
-rm -f .build/config
+touch .safe-to-clean
 lb config --ignore-system-defaults \
     --mode debian --distribution trixie --architecture amd64 \
     --binary-image iso-hybrid --image-name "$IMG_FILENAME" \
