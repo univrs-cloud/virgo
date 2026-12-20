@@ -14,11 +14,11 @@ ZFS module is not signed by a key trusted by the server firmware.
 Build on an AMD64 machine or VM running Debian 13 or Ubuntu, with root access,
 internet access, and at least 30 GB of free space on a Linux filesystem.
 
-The file `depends` contains a list of tools needed.  The format of this
-package is `<tool>[:<debian-package>]`, where an entry starting with `/` is
-checked as a file path rather than a command.
+The build tools are listed in `depends`, one per line, as
+`<tool>[:<debian-package>]`. Entries that start with `/` are checked as files
+instead of commands.
 
-To install the required dependencies for `virgoOS` you should run:
+Install them all with:
 
 ```bash
 apt install $(cut -d: -f2 depends | sort -u)
@@ -56,21 +56,18 @@ gpg --no-default-keyring --keyring=/usr/share/keyrings/debian-archive-keyring.gp
 
 ## Getting started with building your images
 
-Getting started is as simple as cloning this repository on your build machine. You
-can do so with:
+Clone this branch on the build machine:
 
 ```bash
 git clone --branch amd64 https://github.com/univrs-cloud/virgo.git
 ```
 
-`--depth 1` can be added after `git clone` to create a shallow clone, only containing
-the latest revision of the repository. Do not do this on your development machine.
+Add `--depth 1` for a clone without history, which is enough for a build
+machine but not for development.
 
-Also, be careful to clone the repository to a base path **NOT** containing spaces.
-This configuration is not supported by debootstrap and will lead to `virgoOS` not running.
+The clone path must not contain spaces, because debootstrap cannot handle them.
 
-After cloning the repository, you can move to the next step and start configuring
-your build.
+Then adjust `config` if needed and build:
 
 ```bash
 sudo ./build.sh
@@ -86,11 +83,8 @@ rebuilding; the package cache is retained.
 
 ## Config
 
-Upon execution, `build.sh` will source the file `config` in the current
-working directory.  This bash shell fragment is intended to set needed
-environment variables.
-
-The following environment variables are supported:
+`build.sh` reads its settings from the `config` file in the repository, a
+bash file that sets the variables below.
 
  * `IMG_NAME` (Default: `virgo-$RELEASE-$ARCH`, for example: `virgo-trixie-amd64`)
 
@@ -117,9 +111,8 @@ The following environment variables are supported:
 
  * `WORK_DIR`  (Default: `$BASE_DIR/work/live-build`)
 
-   Directory in which `virgoOS` builds the target system. This value can be changed if you have a suitably large, fast storage location. Must be an absolute path.
-
-   **CAUTION**: If your working directory is on an NTFS partition you probably won't be able to build: make sure this is a proper Linux filesystem.
+   Where the system is built. Point it at a larger or faster drive if needed.
+   Must be an absolute path on a Linux filesystem; NTFS does not work.
 
  * `DEPLOY_DIR`  (Default: `$BASE_DIR/deploy`)
 
@@ -128,34 +121,25 @@ The following environment variables are supported:
 
  * `LOCALE_DEFAULT` (Default: 'en_US.UTF-8' )
 
-   Default system locale.
+   System locale.
 
  * `TARGET_HOSTNAME` (Default: 'univrs' )
 
-   Setting the hostname to the specified value.
+   Hostname of the installed system.
 
  * `KEYBOARD_KEYMAP` (Default: 'us' )
 
-   Default keyboard keymap.
-
-   To get the current value from a running system, run `debconf-show
-   keyboard-configuration` and look at the
-   `keyboard-configuration/xkb-keymap` value.
+   Keyboard keymap. `debconf-show keyboard-configuration` on an existing
+   system shows it as `keyboard-configuration/xkb-keymap`.
 
  * `KEYBOARD_LAYOUT` (Default: 'English (US)' )
 
-   Default keyboard layout.
-
-   To get the current value from a running system, run `debconf-show
-   keyboard-configuration` and look at the
-   `keyboard-configuration/variant` value.
+   Keyboard layout. `debconf-show keyboard-configuration` on an existing
+   system shows it as `keyboard-configuration/variant`.
 
  * `TIMEZONE_DEFAULT` (Default: 'Etc/UTC' )
 
-   Default time zone.
-
-   To get the current value from a running system, look in
-   `/etc/timezone`.
+   Time zone. An existing system has it in `/etc/timezone`.
 
  * `FIRST_USER_NAME` (Default: `voyager`)
 
@@ -169,41 +153,29 @@ The following environment variables are supported:
 
  * `PASSWORDLESS_SUDO` (Default: `0`)
 
-   Setting to `1` will enable passwordless sudo for the first user. This allows
-   the user to run commands with sudo without entering a password. Note that
-   this is a security risk and should only be enabled if you understand the
-   implications. The user will still be able to use sudo with a password even
-   when this is set to `0`.
+   `1` lets the first user run sudo without a password. With `0`, sudo still
+   works but asks for the password.
 
  * `ENABLE_SSH` (Default: `1`)
 
-   Setting to `1` will enable ssh server for remote log in. Note that if you are using a common password such as the defaults there is a high risk of attackers taking over.
+   `1` starts the SSH server so the first user can log in remotely. Change the
+   default password before exposing it.
 
   * `PUBKEY_SSH_FIRST_USER` (Default: unset)
 
-   Setting this to a value will make that value the contents of the FIRST_USER_NAME's ~/.ssh/authorized_keys.  Obviously the value should
-   therefore be a valid authorized_keys file.  Note that this does not
-   automatically enable SSH.
+   Written as the first user's `~/.ssh/authorized_keys`, so it must be valid
+   content for that file. It does not turn SSH on by itself.
 
   * `PUBKEY_ONLY_SSH` (Default: `0`)
 
-   * Setting to `1` will disable password authentication for SSH and enable
-   public key authentication.  Note that if SSH is not enabled this will take
-   effect when SSH becomes enabled.
+   `1` allows only key logins over SSH. It applies whenever SSH is on, even if
+   SSH is enabled later.
 
-A simple example for building virgoOS:
-
-```bash
-IMG_NAME='virgo'
-```
-
-The config file can also be specified on the command line as an argument the `build.sh` script.
+A second file passed with `-c` is read after `config`, so its values win:
 
 ```
 ./build.sh -c myconfig
 ```
-
-This is parsed after `config` so can be used to override values set there.
 
 ## How the build process works
 
@@ -212,45 +184,37 @@ This is parsed after `config` so can be used to override values set there.
 into that configuration and run inside the chroot by a live-build hook, so
 everything below happens in one chroot rather than one per stage.
 
-The following process is followed by that hook:
+The hook goes through `stage0`, `stage1` and `stage2`, and through each
+folder inside them, in name order. In each folder it handles files whose names
+start with a two digit number, from `00` to `99`. For each number, in this order:
 
- * Iterate through the stage directories `stage0`, `stage1` and `stage2` in order
+ * **NN-debconf**: answers for package questions, loaded with
+   `debconf-set-selections`. `${LOCALE_DEFAULT}`, `${KEYBOARD_KEYMAP}` and
+   `${KEYBOARD_LAYOUT}` are filled in.
 
- * In each stage directory iterate through each subdirectory and then run each of the
-   install scripts it contains, again in alphanumeric order. **These need to be named
-   with a two digit padded number at the beginning.**
-   There are a number of different files and directories which can be used to
-   control different parts of the build process:
+ * **NN-packages-nr**: packages installed without their recommended packages.
 
-     - **00-run.sh** - A unix shell script.
+ * **NN-packages**: packages to install, several per line if needed.
 
-     - **00-debconf** - Contents of this file are passed to debconf-set-selections
-       to configure things like locale, etc. `${LOCALE_DEFAULT}`,
-       `${KEYBOARD_KEYMAP}` and `${KEYBOARD_LAYOUT}` are substituted.
+ * **NN-patches**: patches listed in its `series` file, applied to `/` with
+   `patch -p2`.
 
-     - **00-packages** - A list of packages to install. Can have more than one, space
-       separated, per line.
+ * **NN-run.sh**: a bash script.
 
-     - **00-packages-nr** - As 00-packages, except these will be installed using
-       the `--no-install-recommends -y` parameters to apt-get.
-
-     - **00-patches** - A directory containing patch files to be applied, listed
-       in a `series` file and applied with `patch -p2` against `/`.
+After the stages:
 
  * Snapshot the apt sources and install `finish-install.sh`, which Debian
    Installer runs on the target through the preseed's `late_command`
 
  * Strip the machine identity and logs so every installed node generates its own
 
-It is recommended to examine build.sh for finer details.
+`build.sh` and `scripts/run-stages.sh` have the full details.
 
 ## Stage Anatomy
 
 ### Stage Overview
 
-The build is divided up into several stages for logical clarity
-and modularity.  This causes some initial complexity, but it simplifies
-maintenance and allows for more easy customization.
+The build is split into three stages, each adding to the one before.
 
  - **Stage 0** - apt configuration.  Adds the univrs package repository and the
    ZFS pin on top of the base system live-build has already bootstrapped, and
@@ -266,11 +230,6 @@ maintenance and allows for more easy customization.
    Samba, Docker, Node.js and the virgoOS packages, and creates necessary groups
    and gives the user access to sudo and the standard console hardware
    permission groups.
-
-   Note: the image contains a number of tools for development,
-   including `Python`, `Lua` and the `build-essential` package. If you are
-   creating an image to deploy in products, be sure to remove extraneous development
-   tools before deployment.
 
    The last two substages are ordering-sensitive: `10-installer` snapshots the
    apt sources before live-build rewrites them, and `99-cleanup` must run after
