@@ -235,7 +235,7 @@ A simple example for building virgoOS:
 IMG_NAME='virgo'
 ```
 
-The config file can also be specified on the command line as an argument the `build.sh` or `build-docker.sh` scripts.
+The config file can also be specified on the command line as an argument the `build.sh` or `docker-build.sh` scripts.
 
 ```
 ./build.sh -c myconfig
@@ -299,7 +299,7 @@ To build:
 
 ```bash
 vi config         # Edit your config file. See above.
-./build-docker.sh
+./docker-build.sh
 ```
 
 If everything goes well, your finished image will be in the `deploy/` folder.
@@ -309,7 +309,7 @@ If you encounter errors during the build, you can edit the corresponding scripts
 continue:
 
 ```bash
-CONTINUE=1 ./build-docker.sh
+CONTINUE=1 ./docker-build.sh
 ```
 
 To examine the container after a failure you can enter a shell within it using:
@@ -321,7 +321,7 @@ sudo docker run -it --privileged --volumes-from=virgo_work virgo /bin/bash
 After successful build, the build container is by default removed. This may be undesired when making incremental changes to a customized build. To prevent the build script from remove the container add
 
 ```bash
-PRESERVE_CONTAINER=1 ./build-docker.sh
+PRESERVE_CONTAINER=1 ./docker-build.sh
 ```
 
 No qemu is needed on the host. If the host's own `binfmt_misc` registration for
@@ -380,7 +380,7 @@ to `./stage2` (if building a minimal system).
 echo "IMG_NAME='virgo'" > config
 touch ./stage3/SKIP ./stage4/SKIP ./stage5/SKIP
 touch ./stage4/SKIP_IMAGES ./stage5/SKIP_IMAGES
-sudo ./build.sh  # or ./build-docker.sh
+sudo ./build.sh  # or ./docker-build.sh
 ```
 
 If you wish to build further configurations upon (for example) the lite
@@ -401,7 +401,7 @@ follows:
  * Add SKIP files to the earlier successfully built stages
  * Modify the last stage
  * Rebuild just the last stage using `sudo CLEAN=1 ./build.sh` (or, for docker builds
-   `PRESERVE_CONTAINER=1 CONTINUE=1 CLEAN=1 ./build-docker.sh`)
+   `PRESERVE_CONTAINER=1 CONTINUE=1 CLEAN=1 ./docker-build.sh`)
  * Once you're happy with the image you can remove the SKIP_IMAGES files and
    export your image to test
 
